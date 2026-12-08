@@ -1,81 +1,81 @@
 # WeHub
 
-WeHub is a learning platform I built for creators and learners. Creators publish courses in Sanity Studio. Learners can find a course, enroll, work through videos and exercises, and pick up where they left off.
+**Publish a course and give learners one place to continue it.**
 
-[Open the live demo](https://wehub.rashmiranjanparija.in/) · [Browse courses](https://wehub.rashmiranjanparija.in/#courses) · [Try the interactive lesson preview](https://wehub.rashmiranjanparija.in/#course-preview)
+WeHub is a full-stack learning management project for small course publishers and learners. It connects a searchable course catalog to enrollment, a private classroom and saved lesson progress. Course publishing is handled by Sanity Studio. The public payment demo uses Stripe Sandbox.
 
-![WeHub homepage showing the course catalog and sample-course entry points](docs/screenshots/homepage.webp)
+![Next.js and TypeScript](https://img.shields.io/badge/Next.js-TypeScript-176B87?style=flat-square) ![Sanity and Stripe Sandbox](https://img.shields.io/badge/Sanity-Stripe%20Sandbox-B25537?style=flat-square)
 
-## Try the demo
+[Live catalog](https://wehub.rashmiranjanparija.in/#courses) · [Try a sample lesson](https://wehub.rashmiranjanparija.in/#course-preview) · [Engineering case study](docs/ENGINEERING.md) · [Demo and interview guide](docs/CAREER.md)
 
-1. Open the [sample lesson](https://wehub.rashmiranjanparija.in/#course-preview). Switch between **Student** and **Admin** to see how learners work through a lesson and how creators edit course content. The preview opens without signing in.
-2. Browse the catalog by subject or use search. Sign in and enroll in [Responsive HTML and CSS](https://wehub.rashmiranjanparija.in/courses/responsive-html-and-css) to try the classroom and progress tracking for free.
-3. Open a paid course to see Stripe Checkout in Sandbox. Use `4242 4242 4242 4242`, a future expiration date, and any three-digit CVC to simulate payment without a charge. [Stripe test card guide](https://docs.stripe.com/testing#cards)
+![WeHub homepage with its course catalog and sample lesson entry points](docs/screenshots/homepage.webp)
 
-## Screenshots
+## What it does
 
-| Course catalog | Course details |
+| Workflow | How it works |
 | --- | --- |
-| ![WeHub catalog with topic filters and course cards](docs/screenshots/catalog.webp) | ![Responsive HTML and CSS course page with its syllabus and enrollment action](docs/screenshots/course.webp) |
+| Find a course | Topic filters, search and public course details with a syllabus. |
+| Enroll | A Clerk session identifies the learner. The server reads the published price and grants free enrollment or starts Stripe Sandbox Checkout. |
+| Unlock paid access | A signed paid Checkout event records enrollment. Repeat delivery of the same session resolves to a deterministic Sanity document. |
+| Learn and resume | The classroom checks enrollment. It renders lesson notes, starts video on demand, saves completion and links to the next unfinished lesson from My Courses. |
+| Publish content | Sanity Studio manages courses, instructors, modules and lessons under Sanity project permissions. The public Admin preview demonstrates editing with sample data. |
 
-| Interactive learner preview | Creator preview |
+The implementation includes learner progress and content authoring. Instructor records describe published courses. An app-managed instructor role hierarchy, graded assessment workflow and analytics dashboard remain outside the current implementation.
+
+```mermaid
+flowchart LR
+    Learner[Next.js and React] --> Clerk[Clerk sessions]
+    Learner --> Content[(Sanity Content Lake)]
+    Studio[Sanity Studio publisher] --> Content
+    Learner --> Stripe[Stripe Sandbox Checkout]
+    Stripe -->|Signed webhook| Next[Next.js route handler]
+    Next --> Content
+```
+
+**Stack** · Next.js App Router and Vercel, React, TypeScript and Tailwind CSS, Sanity with GROQ and Portable Text, Clerk, and Stripe. The API uses server actions and a small set of Next.js route handlers. See the [data and payment flows](docs/ENGINEERING.md).
+
+## Screenshots and demo
+
+| Public course details | Sample classroom preview |
 | --- | --- |
-| ![Student preview showing a lesson outline, notes, and progress](docs/screenshots/lesson-preview.webp) | ![Admin preview showing modules and lesson editing in WeHub](docs/screenshots/admin-preview.webp) |
+| ![Course detail with syllabus](docs/screenshots/course.webp) | ![Sample classroom with notes and progress](docs/screenshots/lesson-preview.webp) |
 
-<details>
-<summary>See Stripe Sandbox checkout</summary>
+The [mobile classroom preview](docs/screenshots/mobile-lesson-preview.png) was captured in Chrome. The [author preview](docs/screenshots/admin-preview.webp) uses local sample data. The [Sandbox Checkout screenshot](docs/screenshots/checkout.webp) records the checkout screen. For a payment demo, use an authorized Sandbox course and follow [Stripe's test card guide](https://docs.stripe.com/testing#cards). Check payment, webhook delivery and classroom access separately.
 
-![Stripe Sandbox checkout example with the price and blank payment fields](docs/screenshots/checkout.webp)
+### Measured homepage change
 
-</details>
-
-## How I built it
-
-| Feature | Implementation |
-| --- | --- |
-| Course publishing | Sanity models courses, modules, lessons, and instructors. Portable Text carries lesson notes and exercises alongside video. |
-| Enrollment and access | Clerk handles sign-in. The server checks enrollment before rendering the classroom. Signed Stripe webhook events record paid enrollments. |
-| Learning progress | **My Courses** shows enrolled courses and progress. The classroom saves lesson completion and can take learners to the next unfinished lesson. |
-| Page loading | I streamed the homepage catalog and preview, rendered lesson notes on the server, and deferred video player setup until the learner presses Play. |
-
-**Stack** · Next.js App Router, React, TypeScript, Tailwind CSS, Sanity, Clerk, Stripe, and Vercel.
-
-### Measured performance
-
-I audited the same signed-out mobile homepage before and after the production changes using Lighthouse 13.7. Over three cold runs per version, median Performance rose from **76 to 100** and median Largest Contentful Paint fell from **3.32 s to 1.48 s**, about **56% sooner**. These are lab measurements from December 5, 2026.
+A December 5 Lighthouse 13.7 lab audit used three cold signed-out mobile homepage runs per version. Median LCP fell from **3.32 s to 1.48 s**, and median Performance rose from **76 to 100**. These are homepage lab measurements.
 
 ## Run locally
 
-Use Node.js 22, pnpm, a Clerk development instance, and a Sanity dataset with published course content.
+Use Node 22, the project's pinned pnpm version, a Clerk development instance and a Sanity dataset with published course content.
 
-```bash
+```sh
 git clone https://github.com/rashmiofficial45/LMS-Platform.git
 cd LMS-Platform
-pnpm install --frozen-lockfile
+npx --yes pnpm@10.5.2 install --frozen-lockfile
+cp .env.example .env.local
+pnpm dev
 ```
 
-Create `.env.local` with your own values.
+Fill the [environment template](.env.example) with development or Sandbox values. Keep the Sanity writer token on the server and give the Live reader token only the intended document access. If Studio cannot connect, check the dataset, project membership and localhost CORS settings. For paid enrollment, route Stripe Sandbox webhook events to `/api/stripe/webhook` and supply that listener's signing secret.
 
-```dotenv
-NEXT_PUBLIC_BASE_URL=http://localhost:3000
-NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=pk_test_your_value
-CLERK_SECRET_KEY=sk_test_your_value
-NEXT_PUBLIC_SANITY_PROJECT_ID=your_project_id
-NEXT_PUBLIC_SANITY_DATASET=your_dataset
-SANITY_API_TOKEN=your_sanity_read_token
-SANITY_API_ADMIN_TOKEN=your_sanity_write_token
-STRIPE_SECRET_KEY=sk_test_your_value
-STRIPE_WEBHOOK_SECRET=whsec_your_endpoint_secret
+```sh
+pnpm lint
+pnpm typecheck
+pnpm test
+pnpm build
 ```
 
-Run `pnpm dev` and open [localhost:3000](http://localhost:3000). Sanity Studio is at [localhost:3000/studio](http://localhost:3000/studio). Add the local origin to the Sanity project’s CORS settings with credentials enabled when working in the embedded Studio.
+The development server opens at [localhost:3000](http://localhost:3000) and Studio is at [localhost:3000/studio](http://localhost:3000/studio). Authenticated demo runs require configured service accounts. CI checks installation, lint, types, focused tests and a compile-only production build with placeholder values. See the [case study](docs/ENGINEERING.md) for security audit limits.
 
-To exercise paid enrollment locally, forward Stripe Sandbox events to `/api/stripe/webhook` and use that listener’s signing secret. The handler accepts `checkout.session.completed` and `checkout.session.async_payment_succeeded`.
-
-```bash
-pnpm build       # Production build
-pnpm lint        # ESLint
-pnpm typegen     # Regenerate Sanity types after changing the schema
+```text
+src/app/       Catalog, classroom, Studio and webhook routes
+src/sanity/    Content schemas and data queries
+src/lib/       Learner identity, pricing and progress helpers
+action/        Server-side enrollment and checkout
+tests/         Focused workflow tests
+docs/          Case study, screenshots and interview guide
 ```
 
-Built by [Rashmi Ranjan Parija](https://github.com/rashmiofficial45).
+[Security reporting](SECURITY.md) · [Rashmi Ranjan Parija](https://github.com/rashmiofficial45)
