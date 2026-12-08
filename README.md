@@ -55,19 +55,24 @@ git clone https://github.com/rashmiofficial45/LMS-Platform.git
 cd LMS-Platform
 npx --yes pnpm@10.5.2 install --frozen-lockfile
 cp .env.example .env.local
-pnpm dev
 ```
 
-Fill the [environment template](.env.example) with development or Sandbox values. Keep the Sanity writer token on the server and give the Live reader token only the intended document access. If Studio cannot connect, check the dataset, project membership and localhost CORS settings. For paid enrollment, route Stripe Sandbox webhook events to `/api/stripe/webhook` and supply that listener's signing secret.
+Fill `.env.local` with development or Sandbox values, then run `npx --yes pnpm@10.5.2 dev`. Keep the Sanity writer token on the server and give the Live reader token only the intended document access. If Studio cannot connect, check the dataset, project membership and localhost CORS settings. For paid enrollment, route Stripe Sandbox webhook events to `/api/stripe/webhook` and supply that listener's signing secret. [Environment template](.env.example)
 
 ```sh
-pnpm lint
-pnpm typecheck
-pnpm test
-pnpm build
+npx --yes pnpm@10.5.2 lint
+npx --yes pnpm@10.5.2 typecheck
+npx --yes pnpm@10.5.2 test
+npx --yes pnpm@10.5.2 build
 ```
 
 The development server opens at [localhost:3000](http://localhost:3000) and Studio is at [localhost:3000/studio](http://localhost:3000/studio). Authenticated demo runs require configured service accounts. CI checks installation, lint, types, focused tests and a compile-only production build with placeholder values. See the [case study](docs/ENGINEERING.md) for security audit limits.
+
+## Deployment and recovery
+
+Vercel hosts the Next.js application and webhook. Sanity stores content, enrollments and progress. Configure each environment with its own Clerk, Sanity and Stripe values. Set the matching origins, Sandbox webhook URL and signing secret when preparing an isolated demo. After a release, check catalog and Studio reads, then verify a Sandbox payment, webhook and classroom access separately.
+
+Before a schema migration, export the intended Sanity dataset and its assets and test the import in an isolated dataset. Keep exports outside Git. For an app regression, select the previous eligible, schema-compatible Vercel deployment and recheck the active settings and webhook. Dataset recovery is a separate operation. This repository review did not run either recovery path. [Sanity dataset export](https://www.sanity.io/docs/content-lake/exporting-data) · [Vercel rollback](https://vercel.com/docs/instant-rollback)
 
 ```text
 src/app/       Catalog, classroom, Studio and webhook routes
