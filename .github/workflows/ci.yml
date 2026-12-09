@@ -1,0 +1,34 @@
+name: WeHub checks
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - run: npx --yes pnpm@10.5.2 install --frozen-lockfile
+      - run: npx --yes pnpm@10.5.2 lint
+      - run: npx --yes pnpm@10.5.2 typecheck
+      - run: npx --yes pnpm@10.5.2 test
+      - name: Build with compile-only configuration
+        env:
+          CLERK_SECRET_KEY: sk_test_build_placeholder
+          NEXT_PUBLIC_SANITY_PROJECT_ID: ci-synthetic
+          NEXT_PUBLIC_SANITY_DATASET: production
+          SANITY_API_TOKEN: ci-placeholder
+          STRIPE_SECRET_KEY: sk_test_build_placeholder
+          STRIPE_WEBHOOK_SECRET: whsec_placeholder
+        run: |
+          publishable="pk_test_$(printf 'clerk-placeholder.example.test$' | base64 | tr -d '\n')"
+          NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY="$publishable" npx --yes pnpm@10.5.2 build
