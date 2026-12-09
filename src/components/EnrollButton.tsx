@@ -3,7 +3,6 @@
 import { useUser } from "@clerk/nextjs";
 import { CheckCircle } from "lucide-react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import createStripeCheckout from "../../action/createStripeCheckout";
 
@@ -15,7 +14,6 @@ function EnrollButton({
     isEnrolled: boolean;
 }) {
     const { user, isLoaded: isUserLoaded } = useUser();
-    const router = useRouter();
     const [isPending, startTransition] = useTransition();
     const [enrollmentError, setEnrollmentError] = useState("");
 
@@ -25,11 +23,8 @@ function EnrollButton({
             try {
                 const { url } = await createStripeCheckout(courseId);
                 if (!url) throw new Error("Missing enrollment URL");
-                if (url.startsWith("/")) {
-                    router.push(url);
-                } else {
-                    window.location.assign(url);
-                }
+                // Start a fresh navigation after the enrollment action revalidates routes.
+                window.location.assign(url);
             } catch {
                 setEnrollmentError("Enrollment failed. Please try again.");
             }
