@@ -11,8 +11,15 @@ export const structure: StructureResolver = (S) =>
         .child(
           S.documentTypeList("course")
             .title("Courses")
-            .child((courseId) =>
-              S.list()
+            .child((courseId, { params }) => {
+              if (params.template === "course") {
+                return S.document()
+                  .schemaType("course")
+                  .documentId(courseId)
+                  .initialValueTemplate("course");
+              }
+
+              return S.list()
                 .title("Course Options")
                 .items([
                   // Option to edit course content
@@ -32,8 +39,8 @@ export const structure: StructureResolver = (S) =>
                         )
                         .params({ courseId })
                     ),
-                ])
-            )
+                ]);
+            })
         ),
       S.divider(),
 
