@@ -91,8 +91,4 @@ tests/         Focused workflow tests
 docs/          Case study and screenshots
 ```
 
-## How it was built
-
-I used AI assistance for some of the drafting, coding and review on WeHub. The source and Git history are the record of that work, and the lab numbers above apply only to the workload they describe.
-
 [Security reporting](SECURITY.md) · [Rashmi Ranjan Parija](https://github.com/rashmiofficial45)
