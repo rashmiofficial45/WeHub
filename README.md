@@ -6,7 +6,7 @@ WeHub is a full-stack learning management project for small course publishers an
 
 ![Next.js and TypeScript](https://img.shields.io/badge/Next.js-TypeScript-176B87?style=flat-square) ![Sanity and Stripe Sandbox](https://img.shields.io/badge/Sanity-Stripe%20Sandbox-B25537?style=flat-square)
 
-[Live catalog](https://wehub.rashmiranjanparija.in/#courses) · [Try a sample lesson](https://wehub.rashmiranjanparija.in/#course-preview) · [Engineering case study](docs/ENGINEERING.md) · [Demo and interview guide](docs/CAREER.md)
+[Live catalog](https://wehub.rashmiranjanparija.in/#courses) · [Try a sample lesson](https://wehub.rashmiranjanparija.in/#course-preview) · [Engineering case study](docs/ENGINEERING.md)
 
 ![WeHub homepage with its course catalog and sample lesson entry points](docs/screenshots/homepage.webp)
 
@@ -88,7 +88,7 @@ src/sanity/    Content schemas and data queries
 src/lib/       Learner identity, pricing and progress helpers
 action/        Server-side enrollment and checkout
 tests/         Focused workflow tests
-docs/          Case study, screenshots and interview guide
+docs/          Case study and screenshots
 ```
 
 [Security reporting](SECURITY.md) · [Rashmi Ranjan Parija](https://github.com/rashmiofficial45)

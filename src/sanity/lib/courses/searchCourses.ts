@@ -13,5 +13,8 @@ const searchIndexQuery = defineQuery(`*[_type == "course" && defined(slug.curren
 
 export const getCourseSearchIndex = cache(async (): Promise<CourseSearchEntry[]> => {
   const { data } = await sanityFetch({ query: searchIndexQuery, perspective: "published" });
-  return data;
+  // The query already excludes these, but its generated type cannot express that.
+  return data.flatMap(({ title, slug, ...course }) =>
+    title !== null && slug !== null ? [{ ...course, title, slug }] : [],
+  );
 });
