@@ -9,7 +9,7 @@ const { outputText } = ts.transpileModule(source, {
     compilerOptions: { jsx: ts.JsxEmit.ReactJSX, module: ts.ModuleKind.CommonJS },
 });
 
-async function clickEnroll(url) {
+function renderEnrollment(url, isEnrolled) {
     const calls = [];
     const exports = {};
     let pending;
@@ -31,9 +31,14 @@ async function clickEnroll(url) {
         require: (name) => modules[name],
         window: { location: { assign: (href) => calls.push(["document", href]) } },
     });
-    const tree = exports.default({ courseId: "synthetic-course", isEnrolled: false });
+    const tree = exports.default({ courseId: "synthetic-course", isEnrolled });
+    return { tree, calls, settle: () => pending };
+}
+
+async function clickEnroll(url) {
+    const { tree, calls, settle } = renderEnrollment(url, false);
     tree.props.children.find((child) => child?.type === "button").props.onClick();
-    await pending;
+    await settle();
     return calls;
 }
 
@@ -45,4 +50,12 @@ test("free enrollment leaves the active router via document navigation", async (
 test("Stripe Sandbox checkout still opens through document navigation", async () => {
     const url = "https://checkout.stripe.com/c/pay/cs_test_synthetic";
     assert.deepEqual(await clickEnroll(url), [["document", url]]);
+});
+
+test("enrolled learners get the green classroom link without starting checkout", () => {
+    const { tree, calls } = renderEnrollment(null, true);
+    assert.equal(tree.props.href, "/dashboard/courses/synthetic-course");
+    assert.equal(tree.props.children[0].props.children, "Access Course");
+    assert.match(tree.props.className, /\bbg-emerald-800\b/);
+    assert.deepEqual(calls, []);
 });

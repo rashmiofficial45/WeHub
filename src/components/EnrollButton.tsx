@@ -46,7 +46,7 @@ function EnrollButton({
             <Link
                 prefetch={false}
                 href={`/dashboard/courses/${courseId}`}
-                className="group flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-primary px-6 py-3 font-medium text-primary-foreground transition-colors hover:bg-primary/90"
+                className="group flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-emerald-800 px-6 py-3 font-medium text-white transition-colors hover:bg-emerald-900 focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2"
             >
                 <span>Access Course</span>
                 <CheckCircle className="w-5 h-5 group-hover:scale-110 transition-transform" />

@@ -58,21 +58,8 @@ async function CourseDetails({ course }: { course: Course }) {
 
     return (
         <div className="min-h-screen bg-background">
-            {/* Hero Section */}
-            <div className="relative grid min-h-[60svh] w-full">
-                {course.image && (
-                    <SanityImage
-                        src={urlFor(course.image).url() || ""}
-                        alt=""
-                        fill
-                        className="object-cover"
-                        sizes="100vw"
-                        loading="eager"
-                        fetchPriority="high"
-                    />
-                )}
-                <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gradient-to-t from-background to-background/85 backdrop-grayscale" />
-                <div className="relative container mx-auto flex flex-col justify-end px-4 pt-6 pb-10 md:pt-8 md:pb-12">
+            <div className="border-b border-border bg-muted/40">
+                <div className="container mx-auto px-4 py-8 md:py-12">
                     {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- Full navigation lets the browser scroll to the streamed catalog anchor. */}
                     <a
                         href="/#courses"
@@ -81,38 +68,53 @@ async function CourseDetails({ course }: { course: Course }) {
                         <ArrowLeft aria-hidden="true" className="mr-2 h-5 w-5 shrink-0" />
                         Back to Courses
                     </a>
-                    <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
+                    <div className="grid items-center gap-8 lg:grid-cols-[minmax(0,1fr)_38%] lg:gap-14">
                         <div className="min-w-0 break-words">
                             <div className="flex items-center gap-2 mb-4">
                                 <span className="rounded-full border border-border bg-background/90 px-3 py-1 text-sm font-medium text-foreground backdrop-blur-sm">
                                     {course.category?.name || "Uncategorized"}
                                 </span>
                             </div>
-                            <h1 className="text-4xl md:text-5xl font-bold text-foreground mb-4">
+                            <h1 className="text-3xl font-bold tracking-tight text-balance text-foreground mb-4 sm:text-4xl xl:text-5xl">
                                 {course.title}
                             </h1>
-                            <p className="text-lg text-foreground max-w-2xl">
+                            <p className="max-w-2xl text-base leading-relaxed text-muted-foreground md:text-lg">
                                 {course.description}
                             </p>
                         </div>
-                        <div className="rounded-lg border border-border bg-background/90 p-6 backdrop-blur-sm md:min-w-[300px] md:shrink-0">
-                            {priceInCents !== null && (
-                                <div className="text-3xl font-bold text-foreground mb-4">
-                                    {formatCoursePrice(priceInCents)}
+                        <div className="overflow-hidden rounded-2xl border border-border bg-card p-2 shadow-sm">
+                            {course.image?.asset && (
+                                <div className="relative aspect-video overflow-hidden rounded-xl">
+                                    <SanityImage
+                                        src={urlFor(course.image).url()}
+                                        alt=""
+                                        fill
+                                        className="object-cover"
+                                        sizes="(min-width: 1024px) 38vw, 100vw"
+                                        loading="eager"
+                                        fetchPriority="high"
+                                    />
                                 </div>
                             )}
-                            {priceInCents === null && !isEnrolled ? (
-                                <p className="font-medium text-foreground">Enrollment unavailable</p>
-                            ) : userId ? (
-                                <EnrollButton courseId={course._id} isEnrolled={isEnrolled} />
-                            ) : (
-                                <a
-                                    href="/account/login"
-                                    className="flex h-12 w-full items-center justify-center rounded-lg bg-primary px-6 font-medium text-primary-foreground hover:bg-primary/90"
-                                >
-                                    Sign in to Enroll
-                                </a>
-                            )}
+                            <div className="p-4">
+                                {priceInCents !== null && (
+                                    <div className="text-3xl font-bold text-foreground mb-4">
+                                        {formatCoursePrice(priceInCents)}
+                                    </div>
+                                )}
+                                {priceInCents === null && !isEnrolled ? (
+                                    <p className="font-medium text-foreground">Enrollment unavailable</p>
+                                ) : userId ? (
+                                    <EnrollButton courseId={course._id} isEnrolled={isEnrolled} />
+                                ) : (
+                                    <a
+                                        href="/account/login"
+                                        className="flex h-12 w-full items-center justify-center rounded-lg bg-primary px-6 font-medium text-primary-foreground hover:bg-primary/90"
+                                    >
+                                        Sign in to Enroll
+                                    </a>
+                                )}
+                            </div>
                         </div>
                     </div>
                 </div>
