@@ -4,9 +4,12 @@ import { formatCoursePrice, getCoursePriceInCents } from '@/lib/course-price';
 import getCourseBySlug from '@/sanity/lib/courses/getCoursesBySlug';
 import { urlFor } from '@/sanity/lib/image';
 import { isEnrolledInCourse } from '@/sanity/lib/student/isEnrolledInCourse';
+import { shareMetadata, siteDescription, siteTitle } from '@/lib/site-metadata';
 import { auth } from '@clerk/nextjs/server';
 import { ArrowLeft, BookOpen } from 'lucide-react';
 import { SanityImage } from '@/components/SanityImage';
+import type { Metadata } from 'next';
+import { stegaClean } from 'next-sanity';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 import CourseLoading from './CourseLoading';
@@ -15,6 +18,21 @@ interface CoursePageProps {
     params: Promise<{
         slug: string;
     }>;
+}
+
+export async function generateMetadata({ params }: CoursePageProps): Promise<Metadata> {
+    const { slug } = await params;
+    const course = await getCourseBySlug(slug);
+
+    // The page itself returns the 404 response.
+    if (!course) return {};
+
+    // Draft mode embeds invisible edit markers in strings, which must stay out of metadata.
+    const courseTitle = stegaClean(course.title);
+    const title = courseTitle ? `${courseTitle} | ${siteTitle}` : siteTitle;
+    const description = stegaClean(course.description) || siteDescription;
+
+    return { title, description, ...shareMetadata(title, description) };
 }
 
 export default async function CoursePage({ params }: CoursePageProps) {

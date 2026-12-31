@@ -1,7 +1,9 @@
+import { cache } from "react";
 import { sanityFetch } from "../live";
 import { defineQuery } from "groq";
 
-async function getCourseBySlug(slug: string) {
+// Share one lookup between the page and its metadata within a request.
+const getCourseBySlug = cache(async (slug: string) => {
   const getCourseBySlugQuery =
     defineQuery(`*[_type == "course" && slug.current == $slug][0] {
       ...,
@@ -19,6 +21,6 @@ async function getCourseBySlug(slug: string) {
   });
 
   return course.data;
-}
+});
 
 export default getCourseBySlug;
