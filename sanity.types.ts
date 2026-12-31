@@ -344,6 +344,28 @@ export type Slug = {
 
 export type AllSanitySchemaTypes = SanityImagePaletteSwatch | SanityImagePalette | SanityImageDimensions | SanityFileAsset | Geopoint | LessonCompletion | Enrollment | Student | BlockContent | Lesson | Module | Course | Instructor | Category | SanityImageCrop | SanityImageHotspot | SanityImageAsset | SanityAssetSourceData | SanityImageMetadata | Slug;
 export declare const internalGroqTypeReferenceTo: unique symbol;
+// Source: action/createStripeCheckout.ts
+// Variable: checkoutCourseQuery
+// Query: *[_type == "course" && _id == $courseId][0] {  _id, title, description, image, slug, price}
+export type CheckoutCourseQueryResult = {
+  _id: string;
+  title: string | null;
+  description: string | null;
+  image: {
+    asset?: {
+      _ref: string;
+      _type: "reference";
+      _weak?: boolean;
+      [internalGroqTypeReferenceTo]?: "sanity.imageAsset";
+    };
+    hotspot?: SanityImageHotspot;
+    crop?: SanityImageCrop;
+    _type: "image";
+  } | null;
+  slug: Slug | null;
+  price: number | null;
+} | null;
+
 // Source: src/sanity/lib/courses/getCourseById.ts
 // Variable: getCourseByIdQuery
 // Query: *[_type == "course" && _id == $id][0] {      ...,  // Spread all course fields      "category": category->{...},  // Expand the category reference, including all its fields      "instructor": instructor->{...},  // Expand the instructor reference, including all its fields      "modules": modules[]-> {  // Expand the array of module references        ...,  // Include all module fields        "lessons": lessons[]-> {...}  // For each module, expand its array of lesson references      }    }
@@ -558,212 +580,17 @@ export type GetCourseBySlugQueryResult = {
 } | null;
 
 // Source: src/sanity/lib/courses/searchCourses.ts
-// Variable: searchQuery
-// Query: *[_type == "course" && (    title match $term + "*" ||    description match $term + "*" ||    category->name match $term + "*"  )] {    ...,    "slug": slug.current,    "category": category->{...},    "instructor": instructor->{...}  }
-export type SearchQueryResult = Array<{
+// Variable: searchIndexQuery
+// Query: *[_type == "course" && defined(slug.current) && defined(title)] {  _id,  title,  "slug": slug.current,  "category": category->name,  description}
+export type SearchIndexQueryResult = Array<{
   _id: string;
-  _type: "course";
-  _createdAt: string;
-  _updatedAt: string;
-  _rev: string;
-  title?: string;
-  price?: number;
+  title: string | null;
   slug: string | null;
-  description?: string;
-  image?: {
-    asset?: {
-      _ref: string;
-      _type: "reference";
-      _weak?: boolean;
-      [internalGroqTypeReferenceTo]?: "sanity.imageAsset";
-    };
-    hotspot?: SanityImageHotspot;
-    crop?: SanityImageCrop;
-    _type: "image";
-  };
-  category: {
-    _id: string;
-    _type: "category";
-    _createdAt: string;
-    _updatedAt: string;
-    _rev: string;
-    name?: string;
-    slug?: Slug;
-    description?: string;
-    icon?: string;
-    color?: string;
-  } | null;
-  modules?: Array<{
-    _ref: string;
-    _type: "reference";
-    _weak?: boolean;
-    _key: string;
-    [internalGroqTypeReferenceTo]?: "module";
-  }>;
-  instructor: {
-    _id: string;
-    _type: "instructor";
-    _createdAt: string;
-    _updatedAt: string;
-    _rev: string;
-    name?: string;
-    bio?: string;
-    photo?: {
-      asset?: {
-        _ref: string;
-        _type: "reference";
-        _weak?: boolean;
-        [internalGroqTypeReferenceTo]?: "sanity.imageAsset";
-      };
-      hotspot?: SanityImageHotspot;
-      crop?: SanityImageCrop;
-      _type: "image";
-    };
-  } | null;
+  category: string | null;
+  description: string | null;
 }>;
 
 // Source: src/sanity/lib/lesson/getCourseCompletion.ts
-// Variable: getCompletionsQuery
-// Query: {    "completedLessons": *[_type == "lessonCompletion" && student._ref == $studentId && course._ref == $courseId] {      ...,      "lesson": lesson->{...},      "module": module->{...}    },    "course": *[_type == "course" && _id == $courseId][0] {      ...,      "modules": modules[]-> {        ...,        "lessons": lessons[]-> {...}      }    }  }
-export type GetCompletionsQueryResult = {
-  completedLessons: Array<{
-    _id: string;
-    _type: "lessonCompletion";
-    _createdAt: string;
-    _updatedAt: string;
-    _rev: string;
-    student?: {
-      _ref: string;
-      _type: "reference";
-      _weak?: boolean;
-      [internalGroqTypeReferenceTo]?: "student";
-    };
-    lesson: {
-      _id: string;
-      _type: "lesson";
-      _createdAt: string;
-      _updatedAt: string;
-      _rev: string;
-      title?: string;
-      slug?: Slug;
-      description?: string;
-      videoUrl?: string;
-      loomUrl?: string;
-      content?: Array<{
-        children?: Array<{
-          marks?: Array<string>;
-          text?: string;
-          _type: "span";
-          _key: string;
-        }>;
-        style?: "blockquote" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "normal";
-        listItem?: "bullet" | "number";
-        markDefs?: Array<{
-          href?: string;
-          _type: "link";
-          _key: string;
-        }>;
-        level?: number;
-        _type: "block";
-        _key: string;
-      }>;
-    } | null;
-    module: {
-      _id: string;
-      _type: "module";
-      _createdAt: string;
-      _updatedAt: string;
-      _rev: string;
-      title?: string;
-      lessons?: Array<{
-        _ref: string;
-        _type: "reference";
-        _weak?: boolean;
-        _key: string;
-        [internalGroqTypeReferenceTo]?: "lesson";
-      }>;
-    } | null;
-    course?: {
-      _ref: string;
-      _type: "reference";
-      _weak?: boolean;
-      [internalGroqTypeReferenceTo]?: "course";
-    };
-    completedAt?: string;
-  }>;
-  course: {
-    _id: string;
-    _type: "course";
-    _createdAt: string;
-    _updatedAt: string;
-    _rev: string;
-    title?: string;
-    price?: number;
-    slug?: Slug;
-    description?: string;
-    image?: {
-      asset?: {
-        _ref: string;
-        _type: "reference";
-        _weak?: boolean;
-        [internalGroqTypeReferenceTo]?: "sanity.imageAsset";
-      };
-      hotspot?: SanityImageHotspot;
-      crop?: SanityImageCrop;
-      _type: "image";
-    };
-    category?: {
-      _ref: string;
-      _type: "reference";
-      _weak?: boolean;
-      [internalGroqTypeReferenceTo]?: "category";
-    };
-    modules: Array<{
-      _id: string;
-      _type: "module";
-      _createdAt: string;
-      _updatedAt: string;
-      _rev: string;
-      title?: string;
-      lessons: Array<{
-        _id: string;
-        _type: "lesson";
-        _createdAt: string;
-        _updatedAt: string;
-        _rev: string;
-        title?: string;
-        slug?: Slug;
-        description?: string;
-        videoUrl?: string;
-        loomUrl?: string;
-        content?: Array<{
-          children?: Array<{
-            marks?: Array<string>;
-            text?: string;
-            _type: "span";
-            _key: string;
-          }>;
-          style?: "blockquote" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "normal";
-          listItem?: "bullet" | "number";
-          markDefs?: Array<{
-            href?: string;
-            _type: "link";
-            _key: string;
-          }>;
-          level?: number;
-          _type: "block";
-          _key: string;
-        }>;
-      }> | null;
-    }> | null;
-    instructor?: {
-      _ref: string;
-      _type: "reference";
-      _weak?: boolean;
-      [internalGroqTypeReferenceTo]?: "instructor";
-    };
-  } | null;
-};
 // Variable: completedLessonIdsQuery
 // Query: *[      _type == "lessonCompletion" && student._ref == $studentId && course._ref == $courseId    ]{"lessonId": lesson->_id}
 export type CompletedLessonIdsQueryResult = Array<{
@@ -1048,48 +875,24 @@ export type GetStudentByClerkIdQueryResult = {
 } | null;
 
 // Source: src/sanity/lib/student/isEnrolledInCourse.ts
-// Variable: studentQuery
-// Query: *[_type == "student" && clerkId == $clerkId][0]._id
-export type StudentQueryResult = string | null;
-// Variable: enrollmentQuery
-// Query: *[_type == "enrollment" && student._ref == $studentId && course._ref == $courseId][0]
-export type EnrollmentQueryResult = {
-  _id: string;
-  _type: "enrollment";
-  _createdAt: string;
-  _updatedAt: string;
-  _rev: string;
-  student?: {
-    _ref: string;
-    _type: "reference";
-    _weak?: boolean;
-    [internalGroqTypeReferenceTo]?: "student";
-  };
-  course?: {
-    _ref: string;
-    _type: "reference";
-    _weak?: boolean;
-    [internalGroqTypeReferenceTo]?: "course";
-  };
-  amount?: number;
-  paymentId?: string;
-  enrolledAt?: string;
-} | null;
+// Variable: enrollmentExistsQuery
+// Query: defined(  *[_type == "enrollment" && student._ref == $studentId && course._ref == $courseId][0]._id)
+export type EnrollmentExistsQueryResult = false | true;
 
 // Query TypeMap
 import "@sanity/client";
 declare module "@sanity/client" {
   interface SanityQueries {
-    "*[_type == \"course\" && _id == $id][0] {\n      ...,  // Spread all course fields\n      \"category\": category->{...},  // Expand the category reference, including all its fields\n      \"instructor\": instructor->{...},  // Expand the instructor reference, including all its fields\n      \"modules\": modules[]-> {  // Expand the array of module references\n        ...,  // Include all module fields\n        \"lessons\": lessons[]-> {...}  // For each module, expand its array of lesson references\n      }\n    }": GetCourseByIdQueryResult;
-    "*[_type == \"course\"] {\n    ...,\n    \"slug\": slug.current,\n    \"category\": category->{...},\n    \"instructor\": instructor->{...}\n  }": GetCoursesQueryResult;
-    "*[_type == \"course\" && slug.current == $slug][0] {\n      ...,\n      \"category\": category->{name},\n      \"instructor\": instructor->{name, bio, photo},\n      \"modules\": modules[]-> {\n        _id, title,\n        \"lessons\": lessons[]->{_id, title}\n      }\n    }": GetCourseBySlugQueryResult;
-    "*[_type == \"course\" && (\n    title match $term + \"*\" ||\n    description match $term + \"*\" ||\n    category->name match $term + \"*\"\n  )] {\n    ...,\n    \"slug\": slug.current,\n    \"category\": category->{...},\n    \"instructor\": instructor->{...}\n  }": SearchQueryResult;
-    "{\n    \"completedLessons\": *[_type == \"lessonCompletion\" && student._ref == $studentId && course._ref == $courseId] {\n      ...,\n      \"lesson\": lesson->{...},\n      \"module\": module->{...}\n    },\n    \"course\": *[_type == \"course\" && _id == $courseId][0] {\n      ...,\n      \"modules\": modules[]-> {\n        ...,\n        \"lessons\": lessons[]-> {...}\n      }\n    }\n  }": GetCompletionsQueryResult | ProgressQueryResult;
-    "*[\n      _type == \"lessonCompletion\" && student._ref == $studentId && course._ref == $courseId\n    ]{\"lessonId\": lesson->_id}": CompletedLessonIdsQueryResult;
-    "*[_type == \"lesson\" && _id == $id][0] {\n    ...,\n    \"module\": module->{\n      ...,\n      \"course\": course->{...}\n    }\n  }": GetLessonByIdQueryResult;
-    "*[_type == \"student\" && clerkId == $clerkId][0] {\n    \"enrolledCourses\": *[_type == \"enrollment\" && student._ref == ^._id] {\n      ...,\n      \"course\": course-> {\n        ...,\n        \"slug\": slug.current,\n        \"category\": category->{...},\n        \"instructor\": instructor->{...}\n      }\n    }\n  }": GetEnrolledCoursesQueryResult;
-    "\n    *[_type == \"student\" && clerkId == $clerkId][0]\n    ": GetStudentByClerkIdQueryResult;
-    "*[_type == \"student\" && clerkId == $clerkId][0]._id": StudentQueryResult;
-    "*[_type == \"enrollment\" && student._ref == $studentId && course._ref == $courseId][0]": EnrollmentQueryResult;
+    "*[_type == \"course\" && _id == $courseId][0] {\n  _id, title, description, image, slug, price\n}": | CheckoutCourseQueryResult;
+    "*[_type == \"course\" && _id == $id][0] {\n      ...,  // Spread all course fields\n      \"category\": category->{...},  // Expand the category reference, including all its fields\n      \"instructor\": instructor->{...},  // Expand the instructor reference, including all its fields\n      \"modules\": modules[]-> {  // Expand the array of module references\n        ...,  // Include all module fields\n        \"lessons\": lessons[]-> {...}  // For each module, expand its array of lesson references\n      }\n    }": | GetCourseByIdQueryResult;
+    "*[_type == \"course\"] {\n    ...,\n    \"slug\": slug.current,\n    \"category\": category->{...},\n    \"instructor\": instructor->{...}\n  }": | GetCoursesQueryResult;
+    "*[_type == \"course\" && slug.current == $slug][0] {\n      ...,\n      \"category\": category->{name},\n      \"instructor\": instructor->{name, bio, photo},\n      \"modules\": modules[]-> {\n        _id, title,\n        \"lessons\": lessons[]->{_id, title}\n      }\n    }": | GetCourseBySlugQueryResult;
+    "*[_type == \"course\" && defined(slug.current) && defined(title)] {\n  _id,\n  title,\n  \"slug\": slug.current,\n  \"category\": category->name,\n  description\n}": | SearchIndexQueryResult;
+    "*[\n      _type == \"lessonCompletion\" && student._ref == $studentId && course._ref == $courseId\n    ]{\"lessonId\": lesson->_id}": | CompletedLessonIdsQueryResult;
+    "{\n    \"completedLessons\": *[_type == \"lessonCompletion\" && student._ref == $studentId && course._ref == $courseId] {\n      ...,\n      \"lesson\": lesson->{...},\n      \"module\": module->{...}\n    },\n    \"course\": *[_type == \"course\" && _id == $courseId][0] {\n      ...,\n      \"modules\": modules[]-> {\n        ...,\n        \"lessons\": lessons[]-> {...}\n      }\n    }\n  }": | ProgressQueryResult;
+    "*[_type == \"lesson\" && _id == $id][0] {\n    ...,\n    \"module\": module->{\n      ...,\n      \"course\": course->{...}\n    }\n  }": | GetLessonByIdQueryResult;
+    "*[_type == \"student\" && clerkId == $clerkId][0] {\n    \"enrolledCourses\": *[_type == \"enrollment\" && student._ref == ^._id] {\n      ...,\n      \"course\": course-> {\n        ...,\n        \"slug\": slug.current,\n        \"category\": category->{...},\n        \"instructor\": instructor->{...}\n      }\n    }\n  }": | GetEnrolledCoursesQueryResult;
+    "\n    *[_type == \"student\" && clerkId == $clerkId][0]\n    ": | GetStudentByClerkIdQueryResult;
+    "defined(\n  *[_type == \"enrollment\" && student._ref == $studentId && course._ref == $courseId][0]._id\n)": | EnrollmentExistsQueryResult;
   }
 }
