@@ -12,7 +12,7 @@ function words(value: string | null) {
   return value?.normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
 }
 
-export function findCourses(catalog: CourseSearchEntry[], term: string) {
+export function findCourses<T extends CourseSearchEntry>(catalog: T[], term: string) {
   const query = words(term.trim().slice(0, courseSearchMaxLength));
   if (query.length === 0) return [];
 

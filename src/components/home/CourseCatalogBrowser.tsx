@@ -1,5 +1,6 @@
 "use client";
 
+import { getCoursePriceInCents } from "@/lib/course-price";
 import { ArrowDown } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { CourseCardView, type CourseCardData } from "@/components/CourseCardView";
@@ -21,6 +22,7 @@ export function CourseCatalogBrowser({
   entries: Array<CourseCardData & { id: string; href: string }>;
 }) {
   const [selectedCategory, setSelectedCategory] = useState<string>();
+  const [price, setPrice] = useState<"All prices" | "Free" | "Paid">("All prices");
   const [limit, setLimit] = useState(pageSize);
   const list = useRef<HTMLUListElement>(null);
   const pendingFocusIndex = useRef<number>(-1);
@@ -31,9 +33,11 @@ export function CourseCatalogBrowser({
   }
   const categoryOptions = [...categories].sort(([, a], [, b]) => a.localeCompare(b));
   const activeCategory = selectedCategory && categories.has(selectedCategory) ? selectedCategory : undefined;
-  const match = activeCategory
-    ? entries.filter((entry) => entry.category?.toLowerCase() === activeCategory)
-    : entries;
+  const match = entries.filter((entry) => {
+    if (activeCategory && entry.category?.toLowerCase() !== activeCategory) return false;
+    const cents = getCoursePriceInCents(entry.price);
+    return price === "All prices" || (price === "Free" ? cents === 0 : cents !== null && cents > 0);
+  });
   const visibleCourses = match.slice(0, limit);
 
   useEffect(() => {
@@ -59,7 +63,7 @@ export function CourseCatalogBrowser({
             aria-controls="course-results"
             onClick={() => selectCategory()}
           >
-            All courses
+            All topics
           </button>
           {categoryOptions.map(([key, label]) => (
             <button
@@ -76,6 +80,32 @@ export function CourseCatalogBrowser({
         </div>
       )}
 
+      <div className={styles.filters} role="group" aria-label="Filter courses by price">
+        {(["All prices", "Free", "Paid"] as const).map((option) => (
+          <button
+            key={option}
+            type="button"
+            className={styles.filter}
+            aria-pressed={price === option}
+            aria-controls="course-results"
+            onClick={() => {
+              setPrice(option);
+              setLimit(pageSize);
+            }}
+          >
+            {option}
+          </button>
+        ))}
+      </div>
+      {match.length === 0 && (
+        <div className="rounded-xl border border-dashed px-5 py-10 text-center">
+          <p>No courses match these filters.</p>
+          <button type="button" className="mt-3 font-medium underline underline-offset-4"
+            onClick={() => { selectCategory(); setPrice("All prices"); }}>
+            Clear filters
+          </button>
+        </div>
+      )}
       <ul role="list" className={styles.grid} ref={list} id="course-results">
         {visibleCourses.map((course) => (
           <li key={course.id} className={styles.item}>

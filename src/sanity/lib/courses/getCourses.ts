@@ -1,7 +1,7 @@
 import { sanityFetch } from "../live";
 import { defineQuery } from "groq";
 
-export async function getCourses() {
+export async function getCourses(perspective?: "published") {
   const getCoursesQuery = defineQuery(`*[_type == "course"] {
     ...,
     "slug": slug.current,
@@ -9,6 +9,6 @@ export async function getCourses() {
     "instructor": instructor->{...}
   }`);
 
-  const courses = await sanityFetch({ query: getCoursesQuery });
+  const courses = await sanityFetch({ query: getCoursesQuery, perspective });
   return courses.data;
 }
