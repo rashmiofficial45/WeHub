@@ -10,6 +10,12 @@ WeHub is a full-stack learning management project for small course publishers an
 
 ![WeHub homepage with its course catalog and sample lesson entry points](docs/screenshots/homepage.webp)
 
+**Highlights**
+
+- Median mobile homepage LCP fell from **3.32 s to 1.48 s** and Lighthouse Performance rose from **76 to 100** ([lab method](#measured-homepage-change)).
+- A repeated Stripe Sandbox payment event resolves to the same enrollment record, so it cannot grant access twice.
+- The catalog, sample lesson and Admin preview work without an account.
+
 ## What it does
 
 | Workflow | How it works |
@@ -51,8 +57,8 @@ A December 5 Lighthouse 13.7 lab audit used three cold signed-out mobile homepag
 Use Node 22, the project's pinned pnpm version, a Clerk development instance and a Sanity dataset with published course content.
 
 ```sh
-git clone https://github.com/rashmiofficial45/LMS-Platform.git
-cd LMS-Platform
+git clone https://github.com/rashmiofficial45/WeHub.git
+cd WeHub
 npx --yes pnpm@10.5.2 install --frozen-lockfile
 cp .env.example .env.local
 ```
@@ -72,7 +78,9 @@ The development server opens at [localhost:3000](http://localhost:3000) and Stud
 
 Vercel hosts the Next.js application and webhook. Sanity stores content, enrollments and progress. Configure each environment with its own Clerk, Sanity and Stripe values. Set the matching origins, Sandbox webhook URL and signing secret when preparing an isolated demo. After a release, check catalog and Studio reads, then verify a Sandbox payment, webhook and classroom access separately.
 
-Before a schema migration, export the intended Sanity dataset and its assets and test the import in an isolated dataset. Keep exports outside Git. For an app regression, select the previous eligible, schema-compatible Vercel deployment and recheck the active settings and webhook. Dataset recovery is a separate operation. This repository review did not run either recovery path. [Sanity dataset export](https://www.sanity.io/docs/content-lake/exporting-data) · [Vercel rollback](https://vercel.com/docs/instant-rollback)
+Before a schema migration, export the intended Sanity dataset and its assets and test the import in an isolated dataset. Keep exports outside Git. For an app regression, select the previous eligible, schema-compatible Vercel deployment and recheck the active settings and webhook. Dataset recovery is a separate operation. Neither recovery path is covered by the checks in this repository. [Sanity dataset export](https://www.sanity.io/docs/content-lake/exporting-data) · [Vercel rollback](https://vercel.com/docs/instant-rollback)
+
+## Project structure
 
 ```text
 src/app/       Catalog, classroom, Studio and webhook routes
